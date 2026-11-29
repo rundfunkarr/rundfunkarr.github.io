@@ -8,6 +8,11 @@ Consumer Secret aus dem
 Diese Quellen stehen der Websuche und Newznab einschließlich RSS-Sync zur Verfügung. Die
 vorhandenen Episodenregeln bestimmen weiterhin, welche Releases Sonarr erhält.
 
+Die SRF-API durchsucht nur Sendungsnamen. RundfunkArr übernimmt von bis zu drei passenden Sendungen
+die neuesten Folgen; ein Folgentitel allein findet deshalb keine SRF-Treffer. Fällt eine Quelle aus,
+liefern die übrigen trotzdem Ergebnisse. Diese werden nicht zwischengespeichert, und Abos werten einen
+Lauf nur aus, wenn alle aktivierten Quellen antworten.
+
 ## Download
 
 SRF-Videoreferenzen werden erst beim Download durch yt-dlp aufgelöst, einschließlich der
