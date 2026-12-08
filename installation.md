@@ -36,16 +36,16 @@ führt der **Setup-Wizard** durch die Konfiguration (API-Keys, Pfade usw.). Dana
 | Tag                       | Inhalt                                               |
 | ------------------------- | ---------------------------------------------------- |
 | `latest`                  | Neuestes Release                                     |
-| `1.5.1`, `v1.5.1`         | Feste Version für reproduzierbare Deployments        |
+| `1.5.2`, `v1.5.2`         | Feste Version für reproduzierbare Deployments        |
 | `nightly`                 | Neuester täglicher Build des aktuellen `main`-Stands |
 | `nightly-20260517` (usw.) | Konkreter Nightly-Build, bleibt erhalten             |
 
 ```yaml
-image: ghcr.io/rundfunkarr/rundfunkarr:1.5.1
+image: ghcr.io/rundfunkarr/rundfunkarr:1.5.2
 ```
 
 Unten in der Seitenleiste und unter Einstellungen → System steht bei Release-Images die Version
-(z. B. `v1.5.1`), bei `main`- und Nightly-Images der Kanal mit Commit (z. B. `main · 5e0d419`).
+(z. B. `v1.5.2`), bei `main`- und Nightly-Images der Kanal mit Commit (z. B. `main · 5e0d419`).
 
 ## Manuelle Installation
 
