@@ -27,6 +27,10 @@ Werte lassen sich zusätzlich über Umgebungsvariablen setzen.
 | `AUTH_PUBLIC_URL` | Öffentlicher Ursprung hinter einem Reverse Proxy ([Sicherheit](./sicherheit#reverse-proxy))<br>Standard: leer |
 | `AUTH_COOKIE_SECURE` | Sichere Sitzungscookies erzwingen<br>Standard: `false` |
 | `LOG_LEVEL` | Mindeststufe für Server-Logs und das Protokoll: `debug`, `info`, `warn` oder `error`<br>Standard: `info` |
+| `RULESET_REGEX_TIMEOUT_MS` | Maximale Laufzeit eines regulären Ausdrucks in [Rulesets](./rulesets) in ms (10–10000)<br>Standard: `100` |
+| `RULESET_REGEX_COOLDOWN_MS` | Sperre eines Ausdrucks nach einer Zeitüberschreitung in ms (0–600000)<br>Standard: `60000` |
+| `RULESET_REGEX_QUEUE_WAIT_MS` | Wartezeit einer Auswertung in der Warteschlange in ms (100–60000)<br>Standard: `2000` |
+| `RULESET_REGEX_MAX_PENDING` | Maximal laufende und wartende Auswertungen (1–1024)<br>Standard: `64` |
 
 Beim Serverstart werden nichtleere Werte aus `TVDB_API_KEY`, `TVDB_PIN`, `TMDB_API_KEY`,
 `DOWNLOAD_FOLDER_PATH`, `MEDIATHEK_SOURCE` und den `NOTIFY_*`-Variablen in fehlende oder leere
@@ -44,6 +48,16 @@ Datenbank-Einstellungen übernommen. **Bereits gespeicherte Werte haben Vorrang.
 **Diagnose & Protokoll** schreibt. Mit `info` erscheinen eingehende Suchanfragen, Ergebnisse,
 Downloads, Skripte und Imports; `debug` ergänzt Details zu Suchschritten, Regelwerken,
 Metadaten-Abfragen und Downloadschritten. Ungültige Werte werden mit einer Warnung ignoriert.
+
+### Regelauswertung
+
+Reguläre Ausdrücke aus Rulesets laufen in einem eigenen Worker mit Zeit- und Warteschlangenlimit.
+Braucht ein Ausdruck länger als `RULESET_REGEX_TIMEOUT_MS`, meldet die Suche „Ein regulärer
+Ausdruck benötigt zu viel Zeit“, und der Ausdruck bleibt für `RULESET_REGEX_COOLDOWN_MS`
+gesperrt. „Die Regelauswertung ist ausgelastet“ erscheint, wenn zu viele Auswertungen anstehen
+oder eine Auswertung länger als `RULESET_REGEX_QUEUE_WAIT_MS` warten muss. Auf langsamen Hosts
+unter Last lassen sich die Grenzen mit den `RULESET_REGEX_*`-Variablen anheben. Werte außerhalb
+des erlaubten Bereichs werden mit einer Warnung ignoriert.
 
 ## Ablage der Downloads
 
