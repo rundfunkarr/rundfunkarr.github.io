@@ -13,7 +13,7 @@ Werte lassen sich zusätzlich über Umgebungsvariablen setzen.
 | `DOWNLOAD_TEMP_PATH` | Pfad für laufende Downloads (incomplete)<br>Standard: `$DOWNLOAD_FOLDER_PATH/incomplete` |
 | `DOWNLOAD_FOLDER_PATH_MAPPING` | Download-Ordner aus Sicht von Sonarr/Radarr, falls abweichend ([Pfade](./einrichtung#pfade))<br>Standard: leer |
 | `DATABASE_URL` | SQLite-Datenbankpfad<br>Standard: `file:./prisma/data/rundfunkarr.db` |
-| `TVDB_API_KEY` | TVDB-API-Key zum Initialisieren der Einstellungen<br>Standard: leer |
+| `TVDB_API_KEY` | TVDB-v4-API-Key zum Initialisieren der Einstellungen (Legacy-Keys v2/v3 funktionieren nicht)<br>Standard: leer |
 | `TVDB_PIN` | Optionaler TVDB-PIN für Subscriber-Keys<br>Standard: leer |
 | `TMDB_API_KEY` | TMDB-API-Key zum Initialisieren der Einstellungen<br>Standard: leer |
 | `MEDIATHEK_SOURCE` | Suchquelle zum Initialisieren der Einstellungen: `mediathekviewweb` oder `local`<br>Standard: `mediathekviewweb` |
@@ -82,7 +82,7 @@ importieren in allen drei Ablagen die einzelne Datei. Post-Processing-Skripte er
 RundfunkArr sucht Show-Informationen in dieser Reihenfolge:
 
 1. **Lokale Datenbank** (`data/shows.json`): kein API-Key nötig
-2. **TVDB**: wenn konfiguriert (Project-API-Key ohne PIN oder Subscriber-Key mit optionalem PIN)
+2. **TVDB**: wenn konfiguriert (v4-Key: Project-API-Key ohne PIN oder Subscriber-Key mit optionalem PIN; Legacy-Keys v2/v3 funktionieren nicht)
 3. **TMDB**: wenn konfiguriert (kostenlos)
 
 Für Shows, die nicht in TVDB/TMDB stehen, lassen sich Einträge in `data/shows.json` ergänzen,
