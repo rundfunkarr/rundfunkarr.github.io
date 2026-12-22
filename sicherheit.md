@@ -81,7 +81,96 @@ docker exec rundfunkarr node /app/scripts/reset-auth.mjs --confirm
 
 Das deaktiviert die Anmeldung, löscht das Passwort, widerruft alle Sitzungen und ersetzt den
 Integrationsschlüssel. Danach im vertrauenswürdigen Netz ein neues Konto konfigurieren. Ein
-Neustart allein löscht keine Anmeldung.
+Neustart allein löscht keine Anmeldung. Ist [Single Sign-on](#single-sign-on) eingerichtet, bleibt
+die Anmeldung auch danach Pflicht.
+
+## Single Sign-on mit OpenID Connect {#single-sign-on}
+
+::: info Noch nicht in Version 1.5.2 enthalten
+Single Sign-on ist bisher nur im Docker-Image `main` verfügbar und kommt mit der nächsten Version
+nach 1.5.2.
+:::
+
+Statt oder zusätzlich zum Anmeldeformular kann sich RundfunkArr an einen OpenID-Connect-Anbieter
+wie [Pocket ID](https://pocket-id.org), Authentik, Authelia oder Keycloak anbinden. Die
+Konfiguration erfolgt ausschließlich über
+[Umgebungsvariablen](./konfiguration#oidc). Das Client-Secret wird
+weder in der Datenbank gespeichert noch protokolliert. Die Endpunkte des Anbieters ermittelt
+RundfunkArr über `$OIDC_ISSUER/.well-known/openid-configuration`.
+
+1. Beim Anbieter einen Client anlegen. Als Weiterleitungsadresse
+   `https://rundfunk.example.com/api/auth/oidc/callback` eintragen, als Adresse nach dem Abmelden
+   (Post-Logout-Redirect) `https://rundfunk.example.com/login`.
+2. In der Serverumgebung setzen, z. B. in `.env`:
+
+   ```bash
+   AUTH_PUBLIC_URL=https://rundfunk.example.com
+   OIDC_ISSUER=https://id.example.com
+   OIDC_CLIENT_ID=…
+   OIDC_CLIENT_SECRET=…
+   # optional: nur Mitglieder dieser Gruppen
+   OIDC_ALLOWED_GROUPS=rundfunkarr
+   ```
+
+3. Bei nativer Installation `npx prisma migrate deploy` ausführen, dann den Server neu starten.
+
+::: warning Zugriff auf Gruppen beschränken
+Ohne `OIDC_ALLOWED_GROUPS` erhält jedes Konto, das sich beim Anbieter für diesen Client anmelden
+darf, vollen Zugriff auf Oberfläche und Einstellungen. Bei einem Anbieter mit mehreren Konten
+deshalb die Gruppen setzen oder den Zugriff auf den Client beim Anbieter einschränken.
+:::
+
+::: warning Integrationsschlüssel nach dem Einrichten neu eintragen
+War die Anmeldung vorher deaktiviert, war der Integrationsschlüssel ohne Anmeldung lesbar. Er wird
+deshalb beim ersten Start mit OIDC ersetzt. Den neuen Wert unter **Einstellungen → Allgemein →
+Sicherheit** abrufen und in Sonarr, Radarr und Prowlarr eintragen.
+:::
+
+### Authelia
+
+Manche Anbieter akzeptieren am Token-Endpunkt nur die Methode, die beim Client eingetragen ist.
+Authelia verwendet dafür standardmäßig `client_secret_basic`. Dann entweder
+`OIDC_TOKEN_AUTH_METHOD=client_secret_basic` setzen oder in Authelia beim Client
+`token_endpoint_auth_method: client_secret_post` eintragen.
+
+### Anmelden und Abmelden
+
+- Ohne gültige Sitzung leitet jede Seite direkt zum Anbieter weiter. Nach der Anmeldung geht es zur
+  ursprünglich aufgerufenen Seite zurück. Mit `OIDC_AUTO_REDIRECT=false` erscheint stattdessen die
+  Anmeldeseite mit einer Schaltfläche für Single Sign-on.
+- Die Anmeldung läuft immer über die Adresse aus `OIDC_REDIRECT_URL` bzw. `AUTH_PUBLIC_URL`. Wer
+  RundfunkArr über eine andere Adresse öffnet, etwa die IP-Adresse im lokalen Netz, wird zuerst
+  dorthin weitergeleitet und bleibt nach der Anmeldung dort.
+- Die Sitzung läuft nach 12 Stunden ab.
+- Mit `OIDC_ALLOWED_GROUPS` erhalten nur Konten Zugriff, deren `groups`-Claim eine der Gruppen
+  enthält (exakter Vergleich). Fehlt der Claim im ID-Token, wird der Userinfo-Endpunkt gefragt.
+  Andere Konten sehen eine Seite „Kein Zugriff“. Gruppen werden bei der Anmeldung geprüft,
+  Änderungen wirken ab der nächsten Anmeldung.
+- Abmelden beendet die lokale Sitzung und, wenn der Anbieter einen `end_session_endpoint` anbietet,
+  auch die Sitzung beim Anbieter.
+- Sonarr, Radarr und Prowlarr verwenden weiterhin den Integrationsschlüssel. `/api/health` bleibt
+  öffentlich.
+
+### Anmeldeformular als Ausweichweg
+
+Das Anmeldeformular bleibt unter `/login` nutzbar, falls es aktiviert ist.
+`OIDC_DISABLE_PASSWORD_LOGIN=true` schaltet es ab. Bestehende Passwort-Sitzungen werden abgewiesen,
+solange die Variable gesetzt ist. Ohne sie gelten sie bis zu ihrem Ablauf wieder.
+
+Ist die OIDC-Konfiguration unvollständig, nennen Anmeldeseite und Sicherheitseinstellungen den
+Fehler. Eine neue Anmeldung ist dann nur mit dem Anmeldeformular möglich.
+
+Fällt der Anbieter aus und ist kein Anmeldeformular aktiviert, `OIDC_ISSUER` entfernen und den
+Server neu starten. Oberfläche und APIs sind danach ohne Anmeldung zugänglich, daher vorher die
+Erreichbarkeit auf ein vertrauenswürdiges Netz begrenzen.
+
+### Anbieterwechsel und Downgrade
+
+- Nach einem Wechsel des Anbieters oder Clients gelten bestehende Sitzungen bis zu ihrem Ablauf
+  weiter. **Sicherheit speichern** meldet alle anderen Sitzungen sofort ab.
+- Ältere Versionen ohne OIDC werten diese Einstellungen nicht aus. Vor einem Downgrade das
+  Anmeldeformular aktivieren, sonst sind Oberfläche und Integrationsschlüssel ohne Anmeldung
+  zugänglich.
 
 ## Reverse Proxy
 
