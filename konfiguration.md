@@ -42,6 +42,23 @@ Datenbank-Einstellungen übernommen. **Bereits gespeicherte Werte haben Vorrang.
 - Gespeicherte API-Zugangsdaten werden in der Settings-API maskiert; die Verbindungstests prüfen
   sie serverseitig.
 
+### Single Sign-on {#oidc}
+
+Diese Variablen richten [Single Sign-on mit OpenID Connect](./sicherheit#single-sign-on) ein. Sie
+sind bisher nur im Docker-Image `main` verfügbar und kommen mit der nächsten Version nach 1.5.2.
+
+| Variable | Beschreibung |
+| --- | --- |
+| `OIDC_ISSUER` | Aussteller-Adresse des OIDC-Anbieters; aktiviert Single Sign-on<br>Standard: leer (OIDC aus) |
+| `OIDC_CLIENT_ID` | Client-ID der Anwendung beim Anbieter<br>Standard: leer |
+| `OIDC_CLIENT_SECRET` | Client-Secret; leer lassen für öffentliche Clients (nur PKCE)<br>Standard: leer |
+| `OIDC_TOKEN_AUTH_METHOD` | Anmeldung des Clients am Token-Endpunkt: `client_secret_basic` oder `client_secret_post` ([Authelia](./sicherheit#authelia))<br>Standard: leer (nach Angabe des Anbieters, bevorzugt `client_secret_post`) |
+| `OIDC_REDIRECT_URL` | Weiterleitungsadresse mit dem Pfad `/api/auth/oidc/callback`; gleiche Adresse wie `AUTH_PUBLIC_URL`, falls beide gesetzt sind<br>Standard: `$AUTH_PUBLIC_URL/api/auth/oidc/callback` |
+| `OIDC_SCOPES` | Angefragte Scopes (`openid` wird immer ergänzt)<br>Standard: `openid profile email groups` |
+| `OIDC_ALLOWED_GROUPS` | Kommagetrennte Gruppen aus dem `groups`-Claim, die Zugriff erhalten<br>Standard: leer (alle Konten) |
+| `OIDC_AUTO_REDIRECT` | Nicht angemeldete Seitenaufrufe direkt zum Anbieter weiterleiten<br>Standard: `true` |
+| `OIDC_DISABLE_PASSWORD_LOGIN` | Passwort-Anmeldung abschalten, solange OIDC konfiguriert ist<br>Standard: `false` |
+
 ### Log-Level
 
 `LOG_LEVEL` steuert, wie ausführlich der Server in die Container-Logs und in das Protokoll unter
